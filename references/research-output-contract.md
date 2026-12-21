@@ -137,6 +137,8 @@ When the case comes from Issue, PR, maintainer discussion, an existing plugin, o
 
 ## 7. Validation Method
 
+For changed evidence, identify what remains usable, what must be recomputed and what would release each hold. For comparisons, give the tested unit, budget, observed counts, critical errors and the strongest conclusion the design permits. Separate planned trials from runs actually observed. See [field trials](field-trials.md).
+
 Specify checks at the levels actually required for the claim. Prefer observable invariants such as stable element identity, coordinate/unit agreement, candidate counts, no unintended persistent elements after preview, transaction outcome, connector/system state, and independent model readback.
 
 Do not substitute wording checks, screenshots, API success, or a passing unit test for the engineering result they cannot prove.

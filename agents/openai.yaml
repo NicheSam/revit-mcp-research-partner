@@ -1,4 +1,4 @@
 interface:
   display_name: "Revit MCP Research Partner"
-  short_description: "Turn Revit/BIM ideas into testable AI workflows"
-  default_prompt: "Use $revit-mcp-research-partner to translate this Revit/BIM workflow idea into a capability map, smallest evidence-backed trial, and appropriate delivery or upstream route."
+  short_description: "Plan BIM workflows, audit evidence and compare agents"
+  default_prompt: "Use $revit-mcp-research-partner to investigate this BIM workflow, check the evidence and deliver the smallest useful decision or matched experiment."

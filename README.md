@@ -1,9 +1,36 @@
 # Revit MCP Research Partner
 
+**v2.1** · [下載 Codex 安裝包 / Download](https://github.com/NicheSam/revit-mcp-research-partner/releases/download/v2.1/revit-mcp-research-partner-v2.1.zip) · [安裝方式](#安裝方式) · [試驗方法](references/field-trials.md)
+
+給 BIM 工程師與協調人員的 Codex Skill。把圖面、設備表和模型查核紀錄整理成可追溯的決策，標出哪些能先建、哪些要等設計回覆，以及要查哪一張圖才能解除疑點。
+
+## English quick start
+
+Use this Codex skill to review BIM drawings, compare revisions or design a controlled Revit workflow trial. It traces a critical path across disciplines and separates confirmed scope from work that needs a decision. A live Revit connection is optional. The skill does not install a Revit add-in or approve model changes.
+
+Extract the release ZIP into your Codex skills directory. Keep the single folder named `revit-mcp-research-partner` with `SKILL.md` directly inside. Start a fresh session, attach your drawings and try this prompt.
+
+> Use $revit-mcp-research-partner to trace one critical equipment connection from plan to schedule. Cite both ends, flag any mismatch and tell the BIM lead what can be modeled today.
+
+Version 2.1 adds checks for scope, revision and endpoint mismatches. For workaround tests it asks for an isolated baseline, one changed variable, fixed settings and an independent check. The optional [scoring script](scripts/score.py) compares recorded decision labels across attempts. It cannot validate engineering reasoning.
+
+## v2.1 更新
+
+- 先核對設計基準與期別，再從平面和設備表兩端回查同一條路徑，分開列出本期設備、預留件及未來工項。
+- 交接時保留關鍵支路的編號、位置和控制點。遇到矛盾，列出兩處圖證、受影響範圍與放行條件。
+- 測試替代作法時，列出隔離副本、唯一變因、固定設定及獨立驗證方法。資料足夠就直接回答，按需要讀取案例庫。
+
+> 使用 $revit-mcp-research-partner 審查這組圖。選一條最影響建模的支路，從平面追到設備表，再反向核對。交一張協調會工作單，列出可先建的部分、暫緩原因和解除條件。
+
+## 適用情境
+
 `revit-mcp-research-partner` 是一個 Codex Skill，用來協助設計與工程使用者，把「我知道工作可以改善，但不知道 AI、工具或方法怎麼選」轉成可測試的實作路徑。它的重點不是自動產生 MCP Tool，而是把既有外掛、人工流程、Domain SOP、Issue / PR 討論、模型證據與失敗紀錄，轉換成能力地圖、最小試驗，以及可審查、可交接、可驗證的下一步。
 
 這個 Skill 適合處理這類問題：
 
+- 「換圖後哪些判斷還能用？哪幾筆要重查或重算？」
+- 「新模型用了新版工具，重試後才成功。怎麼分辨是模型進步、工具改善，還是看過答案？」
+- 「報告把高風險項目排第一，有什麼證據能證明它真的先查了那裡？」
 - 「我有一個既有 Revit 工作流程，想整理成 Skill 或 MCP workflow。」
 - 「外掛已經能產生候選，但後面都靠人判斷，能不能沉澱成 SOP？」
 - 「這個 Issue / PR / 測試紀錄到底證明到哪一層？」
@@ -104,21 +131,21 @@ Skill 會明確區分不同證據層級：
 
 ## 安裝方式
 
-將此資料夾放到 Codex skills 目錄：
+下載頁首的 v2.1 ZIP，解壓到 Codex 的 skills 目錄。Windows 預設安裝後，請確認主檔位於下列位置。
 
 ```text
-%USERPROFILE%\.codex\skills\revit-mcp-research-partner
+%USERPROFILE%\.codex\skills\revit-mcp-research-partner\SKILL.md
 ```
 
-重新啟動或刷新 Codex 後，Skill 會依 `SKILL.md` 的 description 被自動選用。也可以在對話中明確要求使用：
+保留同層的 agents、assets、references 和 scripts 資料夾。開啟新對話後，可直接指定 Skill。
 
 ```text
-使用 revit-mcp-research-partner 幫我整理這個 Revit/MCP 工作流程
+使用 $revit-mcp-research-partner 幫我整理這個 Revit/MCP 工作流程
 ```
 
-## 建議搭配：先連上 Revit Gateway
+## 需要查核即時模型時才連接 Revit Gateway
 
-如果研究對象牽涉目前開啟的 Revit 模型，建議先安裝並開啟 [`REVIT_MCP_study`](https://github.com/shuotao/REVIT_MCP_study) 或等效的 Revit Gateway / Agent 連線。這不是硬性前提，但會讓互動效果好很多，因為 Skill 可以建議 Agent 直接讀取：
+圖面和既有紀錄足以回答時，直接使用現有資料。若結論取決於即時模型狀態，取得授權後，可透過 [`REVIT_MCP_study`](https://github.com/shuotao/REVIT_MCP_study) 或等效連線查核：
 
 - 目前開啟的 Revit document
 - active view
@@ -362,6 +389,8 @@ Skill 會依情境產出不同 artifact：
 
 ```text
 SKILL.md
+scripts/
+  score.py
 agents/
   openai.yaml
 references/
@@ -372,6 +401,7 @@ references/
   case-based-work-modes.md
   case-evidence-patterns.md
   research-navigation.md
+  field-trials.md
   research-case-library.md
   response-examples.md
   revit-mcp-study-contribution.md
@@ -393,23 +423,17 @@ assets/
 - Revit Gateway / Agent 連線是讀取現況與驗證的輔助，不是修改模型的授權。
 - 涉及專業軟體 API 功能研究或實作時，必須查官方資料，不以 Agent 記憶或推測作為依據。
 
-## 目前狀態
+## 驗證範圍
 
-這是研究協作優化版。它已包含：
+v2.1 以三份公開工程資料測試讀圖與交接，涵蓋[屋頂光電](https://www.ncpc.gov/files/projects/2015/Stoddert_Elementary_School_Photovoltaic_Solar_System_Submission_Materials_7700_Sep2015.pdf)、[橋梁修繕](https://apps.sd.gov/HC65C2C/EBS/lettings/electronicplans/08PN_NonSection.pdf)及[給排水與伴熱](https://dec.alaska.gov/media/18154/water-sewer-extension-east-eamole-hdr-ce2-construction.pdf)。每案每組只跑一次。新版在光電案多找到陣列配置差異，在給排水案仍漏列給水覆土要求。這些試驗未驗證 Revit 實機操作或施工可行性。
 
-- Skill entrypoint
-- Codex metadata
-- 10 份 reference
-- 4 份 SVG workflow assets
-- 從 `REVIT_MCP_study` 公開 Issues / PRs 萃取的案例邏輯
-- 快速、標準、嚴格三種研究深度
-- 不完整資料整理與證據充分性判斷
-- 流程要求、工具契約、程式防護與實機結果的保證層級
-- 共享或變動狀態下的停止與重新審查條件
-- 從模糊工作構想到能力地圖、最小試驗與可用成果的轉換流程
-- 依母專案最新規則重新查證的 upstream contribution pack 與送出前教學
+## 核對多次試驗
 
-已做基本結構檢查與安全掃描。`quick_validate.py` 需要本機 Python 環境有 `PyYAML`；若環境缺少 PyYAML，需使用手動 frontmatter、reference link、placeholder、mojibake 與敏感字串掃描替代。
+評審先固定題目與答案，讓受測者只看題目。每次作答後把決策代碼存成一行 JSON，失敗也要保留一行 `{}`。從 Skill 根目錄執行下列指令，將 2 改為預定次數。只需 Python 3.12 以上，無須安裝套件。
+
+    python -B scripts/score.py key.json runs.jsonl --attempts 2
+
+答案檔可用 `{"link":"hold"}`，作答檔每行使用相同格式。退出碼 0 表示每次全部命中，1 表示至少一項錯漏，2 表示輸入無效。首輪、至少一次、每次都正確的分母是決策數。理由是否成立、工具是否真的執行及工程結果仍須另查。
 
 ## License
 
